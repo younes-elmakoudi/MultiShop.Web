@@ -1,0 +1,219 @@
+﻿@model IEnumerable<MultiShop.Web.Models.Order>
+@{
+    ViewData["Title"] = "Gestion des Commandes";
+    Layout = "_AdminLayout";
+}
+
+<div class="mb-6">
+    <h3 class="text-lg text-gray-600">Gérer toutes les commandes clients</h3>
+</div>
+
+<div class="bg-white rounded-lg shadow-md overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Articles</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Total</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Statut</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var order in Model)
+                    {
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="px-6 py-4 text-sm font-medium text-gray-900">#@order.Id</td>
+                            <td class="px-6 py-4 text-sm text-gray-900">
+                                @(order.OrderItems != null ? order.OrderItems.Count : 0) article(s)
+                            </td>
+                            <td class="px-6 py-4 text-sm font-bold text-gray-900">
+                                @order.TotalAmount.ToString("C", new System.Globalization.CultureInfo("fr-FR"))
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-700">
+                                @order.OrderDate.ToString("dd/MM/yyyy HH:mm")
+                            </td>
+                            <td class="px-6 py-4">
+                                <form method="post" action="/Admin/UpdateOrderStatus/@order.Id" class="inline">
+                                    @Html.AntiForgeryToken()
+                                    <select name="Status" onchange="if(confirm('Changer le statut ?')) this.form.submit();"
+                                            class="text-xs font-semibold rounded-full px-3 py-1 border-0 cursor-pointer focus:ring-2 @(order.Status == "Completed" ? "bg-green-100 text-green-800" : order.Status == "Pending" ? "bg-yellow-100 text-yellow-800" : order.Status == "Processing" ? "bg-blue-100 text-blue-800" : "bg-gray-100 text-gray-800")">
+                                        @if (order.Status == "Pending")
+                                        {
+                                            <option value="Pending" selected>En Attente</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="Pending">En Attente</option>
+                                        }
+
+                                        @if (order.Status == "Processing")
+                                        {
+                                            <option value="Processing" selected>En Cours</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="Processing">En Cours</option>
+                                        }
+
+                                        @if (order.Status == "Completed")
+                                        {
+                                            <option value="Completed" selected>Complétée</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="Completed">Complétée</option>
+                                        }
+
+                                        @if (order.Status == "Cancelled")
+                                        {
+                                            <option value="Cancelled" selected>Annulée</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="Cancelled">Annulée</option>
+                                        }
+                                    </select>
+
+                                </form>
+                            </td>
+                            <td class="px-6 py-4 text-sm font-medium">
+                                <button onclick="showOrderDetails(@order.Id)" class="text-blue-600 hover:text-blue-900">
+                                    <i class="fas fa-eye mr-1"></i>Détails
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="px-6 py-12 text-center text-gray-500">
+                            <i class="fas fa-shopping-cart text-5xl mb-3 text-gray-300"></i>
+                            <p class="text-lg font-medium">Aucune commande</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Détails Commande -->
+<div id="orderModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg shadow-xl p-8 max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-2xl font-bold text-gray-800">Détails de la Commande</h3>
+            <button onclick="closeOrderModal()" class="text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times text-2xl"></i>
+            </button>
+        </div>
+        <div id="orderDetails"></div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function showOrderDetails(orderId) {
+        fetch('/Admin/GetOrderDetails/' + orderId)
+            .then(response => response.json())
+            .then(data => {
+                let itemsHtml = '';
+                data.orderItems.forEach(item => {
+                    itemsHtml += `
+                        <tr class="border-b">
+                            <td class="py-3">
+                                <div class="flex items-center">
+                                    <img src="${item.product.imageUrl}" class="h-12 w-12 rounded object-cover mr-3">
+                                    <span class="font-medium">${item.product.name}</span>
+                                </div>
+                            </td>
+                            <td class="py-3 text-center">${item.quantity}</td>
+                            <td class="py-3 text-right font-semibold">${item.price.toFixed(2)} €</td>
+                        </tr>
+                    `;
+                });
+
+                let statusColor = '';
+                let statusText = data.status;
+                if (data.status === 'Completed') {
+                    statusColor = 'bg-green-100 text-green-800';
+                    statusText = 'Complétée';
+                } else if (data.status === 'Pending') {
+                    statusColor = 'bg-yellow-100 text-yellow-800';
+                    statusText = 'En Attente';
+                } else if (data.status === 'Processing') {
+                    statusColor = 'bg-blue-100 text-blue-800';
+                    statusText = 'En Cours';
+                } else if (data.status === 'Cancelled') {
+                    statusColor = 'bg-red-100 text-red-800';
+                    statusText = 'Annulée';
+                } else {
+                    statusColor = 'bg-gray-100 text-gray-800';
+                }
+
+                document.getElementById('orderDetails').innerHTML = `
+                    <div class="space-y-6">
+                        <div class="grid grid-cols-2 gap-4 pb-4 border-b">
+                            <div>
+                                <p class="text-sm text-gray-500">Commande ID</p>
+                                <p class="font-semibold text-lg">#${data.orderId}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">Date</p>
+                                <p class="font-semibold">${new Date(data.orderDate).toLocaleString('fr-FR')}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">Client</p>
+                                <p class="font-semibold">${data.user.name}</p>
+                                <p class="text-sm text-gray-600">${data.user.email}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">Statut</p>
+                                <span class="inline-block px-3 py-1 text-xs font-semibold rounded-full ${statusColor} mt-1">
+                                    ${statusText}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-semibold text-lg mb-3">Articles commandés</h4>
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="text-left py-2 px-3 text-sm font-medium text-gray-600">Produit</th>
+                                        <th class="text-center py-2 px-3 text-sm font-medium text-gray-600">Quantité</th>
+                                        <th class="text-right py-2 px-3 text-sm font-medium text-gray-600">Prix</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${itemsHtml}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="border-t pt-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-lg font-semibold">Total</span>
+                                <span class="text-2xl font-bold text-blue-600">${data.totalAmount.toFixed(2)} €</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('orderModal').classList.remove('hidden');
+            })
+            .catch(error => {
+                alert('Erreur lors du chargement des détails');
+                console.error(error);
+            });
+    }
+
+    function closeOrderModal() {
+        document.getElementById('orderModal').classList.add('hidden');
+    }
+</script>
+}

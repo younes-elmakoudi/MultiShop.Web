@@ -1,0 +1,312 @@
+﻿@model MultiShop.Web.Models.Cart
+
+@{
+    ViewData["Title"] = "Finaliser ma commande";
+    var addresses = ViewBag.Addresses as List<Address>;
+    var deliveryModes = ViewBag.DeliveryModes as List<DeliveryMode>;
+    
+    decimal subtotal = 0;
+    if (Model?.CartItems != null)
+    {
+        foreach (var item in Model.CartItems)
+        {
+            var price = item.Product.Price + (item.Variant?.AdditionalPrice ?? 0);
+            subtotal += price * item.Quantity;
+        }
+    }
+}
+
+<div class="bg-gray-50 min-h-screen py-8">
+    <div class="max-w-7xl mx-auto px-4">
+        
+        <h1 class="text-3xl font-bold text-gray-900 mb-8">Finaliser ma commande</h1>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg mb-6 flex items-center gap-2">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                </svg>
+                <span>@TempData["Success"]</span>
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-6 flex items-center gap-2">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                </svg>
+                <span>@TempData["Error"]</span>
+            </div>
+        }
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Formulaire principal -->
+            <div class="lg:col-span-2 space-y-6">
+                
+                <!-- Adresse de livraison -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                        <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        Adresse de livraison
+                    </h2>
+
+                    @if (addresses != null && addresses.Any())
+                    {
+                        <form asp-action="PlaceOrder" method="post" id="checkoutForm">
+                            @Html.AntiForgeryToken()
+                            
+                            <div class="space-y-3 mb-4">
+                                @foreach (var addr in addresses)
+                                {
+                                    <label class="flex items-start gap-3 p-4 border-2 rounded-lg cursor-pointer hover:border-indigo-600 transition @(addr.IsDefault ? "border-indigo-600 bg-indigo-50" : "border-gray-200")">
+                                        <input type="radio" name="addressId" value="@addr.Id" required class="mt-1" @(addr.IsDefault ? "checked" : "") />
+                                        <div class="flex-1">
+                                            <div class="font-semibold text-gray-900">@addr.FullName</div>
+                                            <div class="text-sm text-gray-600 mt-1">
+                                                @addr.Street<br />
+                                                @addr.PostalCode @addr.City<br />
+                                                @addr.Country<br />
+                                                Tél: @addr.Phone
+                                            </div>
+                                            @if (addr.IsDefault)
+                                            {
+                                                <span class="inline-block mt-2 px-2 py-1 bg-indigo-100 text-indigo-700 text-xs font-medium rounded">Par défaut</span>
+                                            }
+                                        </div>
+                                    </label>
+                                }
+                            </div>
+                            
+                            <button type="button" onclick="toggleAddressForm()" class="text-indigo-600 hover:text-indigo-700 font-medium flex items-center gap-1">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                </svg>
+                                Ajouter une nouvelle adresse
+                            </button>
+
+                            <!-- Mode de livraison dans le même formulaire -->
+                            <div class="mt-8 pt-6 border-t">
+                                <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                                    <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"></path>
+                                    </svg>
+                                    Mode de livraison
+                                </h3>
+
+                                @if (deliveryModes != null && deliveryModes.Any())
+                                {
+                                    <div class="space-y-3">
+                                        @foreach (var mode in deliveryModes)
+                                        {
+                                            <label class="flex items-start gap-3 p-4 border-2 rounded-lg cursor-pointer hover:border-indigo-600 transition border-gray-200">
+                                                <input type="radio" name="deliveryModeId" value="@mode.Id" required class="mt-1" data-price="@mode.Price" @(mode.Price == 0 ? "checked" : "") />
+                                                <div class="flex-1">
+                                                    <div class="flex items-center justify-between mb-1">
+                                                        <span class="font-semibold text-gray-900">@mode.Name</span>
+                                                        <span class="text-lg font-bold text-indigo-600">
+                                                            @if (mode.Price == 0)
+                                                            {
+                                                                <span class="text-green-600">Gratuit</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                @mode.Price.ToString("C")
+                                                            }
+                                                        </span>
+                                                    </div>
+                                                    @if (!string.IsNullOrEmpty(mode.Description))
+                                                    {
+                                                        <p class="text-sm text-gray-600">@mode.Description</p>
+                                                    }
+                                                    <p class="text-sm text-gray-500 mt-1">
+                                                        Livraison estimée: @mode.EstimatedDays jour(s)
+                                                    </p>
+                                                </div>
+                                            </label>
+                                        }
+                                    </div>
+                                }
+                            </div>
+
+                            <!-- Bouton de soumission caché, sera déclenché depuis le résumé -->
+                            <input type="submit" id="submitOrder" class="hidden" />
+                        </form>
+                    }
+                    else
+                    {
+                        <p class="text-gray-600 mb-4">Vous n'avez pas encore d'adresse enregistrée.</p>
+                        <button type="button" onclick="document.getElementById('addressForm').classList.remove('hidden')" class="text-indigo-600 hover:text-indigo-700 font-medium flex items-center gap-1">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                            </svg>
+                            Ajouter une adresse
+                        </button>
+                    }
+
+                    <!-- Formulaire d'ajout d'adresse SÉPARÉ (caché par défaut) -->
+                    <div id="addressForm" class="@(addresses == null || !addresses.Any() ? "" : "hidden") mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                        <h3 class="font-semibold text-gray-900 mb-4">Nouvelle adresse</h3>
+                        <form asp-action="AddAddress" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Nom complet *</label>
+                                    <input type="text" name="FullName" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500" />
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Téléphone *</label>
+                                    <input type="tel" name="Phone" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500" />
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Adresse *</label>
+                                    <input type="text" name="Street" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500" />
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Ville *</label>
+                                    <input type="text" name="City" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500" />
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Code postal *</label>
+                                    <input type="text" name="PostalCode" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500" />
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Pays *</label>
+                                    <input type="text" name="Country" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500" />
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="flex items-center gap-2">
+                                        <input type="checkbox" name="IsDefault" class="rounded" />
+                                        <span class="text-sm text-gray-700">Définir comme adresse par défaut</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="flex gap-2 mt-4">
+                                <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">
+                                    Enregistrer l'adresse
+                                </button>
+                                <button type="button" onclick="toggleAddressForm()" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50">
+                                    Annuler
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Résumé de commande (sticky) -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-lg shadow-lg p-6 sticky top-4">
+                    <h2 class="text-xl font-bold text-gray-900 mb-6">Résumé de la commande</h2>
+
+                    <div class="space-y-3 mb-6">
+                        <div class="flex justify-between text-gray-600">
+                            <span>Sous-total</span>
+                            <span class="font-medium" id="subtotal">@subtotal.ToString("C")</span>
+                        </div>
+                        <div class="flex justify-between text-gray-600">
+                            <span>Livraison</span>
+                            <span class="font-medium" id="shippingCost">Gratuit</span>
+                        </div>
+                    </div>
+
+                    <div class="border-t pt-4 mb-6">
+                        <div class="flex justify-between items-center">
+                            <span class="text-lg font-bold text-gray-900">Total</span>
+                            <span class="text-2xl font-bold text-indigo-600" id="totalAmount">@subtotal.ToString("C")</span>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="submitCheckoutForm()" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-lg font-semibold py-4 rounded-lg hover:from-indigo-700 hover:to-purple-700 transition shadow-lg hover:shadow-xl flex items-center justify-center gap-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Valider la commande
+                    </button>
+
+                    <div class="mt-6 pt-6 border-t space-y-2 text-sm text-gray-600">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                            </svg>
+                            <span>Paiement sécurisé SSL</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"></path>
+                                <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707l-2-2A1 1 0 0015 7h-1z"></path>
+                            </svg>
+                            <span>Livraison suivie</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"></path>
+                            </svg>
+                            <span>Retour gratuit 30 jours</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const subtotal = @subtotal;
+
+        function toggleAddressForm() {
+            const form = document.getElementById('addressForm');
+            form.classList.toggle('hidden');
+        }
+
+        // Mise à jour dynamique du total selon le mode de livraison
+        document.querySelectorAll('input[name="deliveryModeId"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const shippingCost = parseFloat(this.dataset.price);
+                const total = subtotal + shippingCost;
+
+                document.getElementById('shippingCost').textContent = shippingCost === 0 ? 'Gratuit' : shippingCost.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
+                document.getElementById('totalAmount').textContent = total.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
+            });
+        });
+
+        // Fonction pour soumettre le formulaire de commande
+        function submitCheckoutForm() {
+            const form = document.getElementById('checkoutForm');
+
+            if (!form) {
+                alert('Veuillez d\'abord ajouter une adresse de livraison.');
+                return;
+            }
+
+            const addressSelected = document.querySelector('input[name="addressId"]:checked');
+            const deliverySelected = document.querySelector('input[name="deliveryModeId"]:checked');
+
+            if (!addressSelected) {
+                alert('Veuillez sélectionner une adresse de livraison.');
+                return;
+            }
+
+            if (!deliverySelected) {
+                alert('Veuillez sélectionner un mode de livraison.');
+                return;
+            }
+
+            // Confirmation
+            if (confirm('Confirmez-vous votre commande ?')) {
+                form.submit();
+            }
+        }
+    </script>
+}
+

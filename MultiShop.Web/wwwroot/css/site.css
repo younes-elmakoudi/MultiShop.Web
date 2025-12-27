@@ -1,0 +1,34 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Force l'inclusion des classes utilisées */
+@layer components {
+    .force-include {
+        @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4;
+        @apply gap-4 gap-6 gap-8;
+        @apply bg-white bg-gray-50 bg-gray-100 bg-indigo-50 bg-indigo-100 bg-indigo-600 bg-indigo-700;
+        @apply text-white text-gray-500 text-gray-600 text-gray-700 text-gray-900 text-indigo-600;
+        @apply text-sm text-lg text-xl text-2xl text-3xl;
+        @apply rounded rounded-md rounded-lg rounded-t-lg;
+        @apply shadow shadow-lg;
+        @apply border border-t border-gray-300;
+        @apply p-2 p-4 p-6 p-8 p-12;
+        @apply px-2 px-3 px-4 px-6 py-1 py-2 py-3 py-4 py-6 py-8;
+        @apply mb-1 mb-2 mb-4 mb-6 mb-8 mt-2 mt-4;
+        @apply max-w-6xl max-w-7xl max-w-xl;
+        @apply mx-auto;
+        @apply w-full h-full;
+        @apply flex flex-1 flex-col flex-row items-center justify-between;
+        @apply min-h-screen;
+        @apply hover:shadow-lg hover:bg-indigo-700 hover:bg-indigo-50 hover:bg-gray-50 hover:text-indigo-600 hover:scale-105;
+        @apply transition duration-300;
+        @apply font-medium font-semibold font-bold;
+        @apply aspect-square;
+        @apply overflow-hidden;
+        @apply object-cover;
+        @apply inline-block;
+        @apply line-clamp-2;
+        @apply focus:ring-2 focus:ring-indigo-500 focus:border-transparent;
+    }
+}

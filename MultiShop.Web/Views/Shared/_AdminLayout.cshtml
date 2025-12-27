@@ -1,0 +1,100 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-gray-900 text-white flex flex-col shadow-xl">
+            <div class="p-6 border-b border-gray-700">
+                <h1 class="text-2xl font-bold flex items-center">
+                    <i class="fas fa-shield-alt mr-3 text-blue-400"></i>
+                    Admin Panel
+                </h1>
+                <p class="text-sm text-gray-400 mt-1">MultiShop.Web</p>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto py-4">
+                <a href="/Admin" class="flex items-center px-6 py-3 hover:bg-gray-800 transition @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "bg-gray-800 border-l-4 border-blue-500" : "")">
+                    <i class="fas fa-chart-line w-6"></i>
+                    <span class="ml-3">Dashboard</span>
+                </a>
+                <a href="/Admin/Products" class="flex items-center px-6 py-3 hover:bg-gray-800 transition @(ViewContext.RouteData.Values["action"]?.ToString() == "Products" || ViewContext.RouteData.Values["action"]?.ToString() == "CreateProduct" || ViewContext.RouteData.Values["action"]?.ToString() == "EditProduct" ? "bg-gray-800 border-l-4 border-blue-500" : "")">
+                    <i class="fas fa-box w-6"></i>
+                    <span class="ml-3">Produits</span>
+                </a>
+                <a href="/Admin/Categories" class="flex items-center px-6 py-3 hover:bg-gray-800 transition @(ViewContext.RouteData.Values["action"]?.ToString() == "Categories" ? "bg-gray-800 border-l-4 border-blue-500" : "")">
+                    <i class="fas fa-tags w-6"></i>
+                    <span class="ml-3">Catégories</span>
+                </a>
+                <a href="/Admin/Orders" class="flex items-center px-6 py-3 hover:bg-gray-800 transition @(ViewContext.RouteData.Values["action"]?.ToString() == "Orders" ? "bg-gray-800 border-l-4 border-blue-500" : "")">
+                    <i class="fas fa-shopping-cart w-6"></i>
+                    <span class="ml-3">Commandes</span>
+                </a>
+                <a href="/Admin/Users" class="flex items-center px-6 py-3 hover:bg-gray-800 transition @(ViewContext.RouteData.Values["action"]?.ToString() == "Users" ? "bg-gray-800 border-l-4 border-blue-500" : "")">
+                    <i class="fas fa-users w-6"></i>
+                    <span class="ml-3">Utilisateurs</span>
+                </a>
+            </nav>
+
+            <div class="border-t border-gray-700 p-4">
+                <a href="/" class="flex items-center px-4 py-2 hover:bg-gray-800 rounded transition">
+                    <i class="fas fa-home mr-3"></i>
+                    Retour au site
+                </a>
+                <form method="post" action="/Account/Logout" class="mt-2">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="w-full flex items-center px-4 py-2 hover:bg-red-700 rounded transition text-left">
+                        <i class="fas fa-sign-out-alt mr-3"></i>
+                        Déconnexion
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto">
+            <header class="bg-white shadow-sm border-b border-gray-200 px-8 py-4">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-semibold text-gray-800">@ViewData["Title"]</h2>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-gray-600">
+                            <i class="fas fa-user-circle mr-2"></i>@User.Identity.Name
+                        </span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-8">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="mb-6 bg-green-50 border-l-4 border-green-500 p-4 rounded">
+                        <div class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-3"></i>
+                            <p class="text-green-800">@TempData["Success"]</p>
+                        </div>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="mb-6 bg-red-50 border-l-4 border-red-500 p-4 rounded">
+                        <div class="flex items-center">
+                            <i class="fas fa-exclamation-circle text-red-500 mr-3"></i>
+                            <p class="text-red-800">@TempData["Error"]</p>
+                        </div>
+                    </div>
+                }
+
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,83 @@
+﻿@* <!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body class="bg-gray-100">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-gray-900 text-white flex flex-col">
+            <div class="p-6 border-b border-gray-700">
+                <h1 class="text-2xl font-bold">
+                    <i class="fas fa-shield-alt mr-2"></i>Admin Panel
+                </h1>
+            </div>
+            <nav class="flex-1 overflow-y-auto py-4">
+                <a href="/Admin" class="flex items-center px-6 py-3 hover:bg-gray-800 transition @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" && ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" ? "bg-gray-800 border-l-4 border-blue-500" : "")">
+                    <i class="fas fa-chart-line mr-3"></i>Dashboard
+                </a>
+                <a href="/Admin/Products" class="flex items-center px-6 py-3 hover:bg-gray-800 transition @(ViewContext.RouteData.Values["action"]?.ToString() == "Products" ? "bg-gray-800 border-l-4 border-blue-500" : "")">
+                    <i class="fas fa-box mr-3"></i>Produits
+                </a>
+                <a href="/Admin/Categories" class="flex items-center px-6 py-3 hover:bg-gray-800 transition @(ViewContext.RouteData.Values["action"]?.ToString() == "Categories" ? "bg-gray-800 border-l-4 border-blue-500" : "")">
+                    <i class="fas fa-tags mr-3"></i>Catégories
+                </a>
+                <a href="/Admin/Orders" class="flex items-center px-6 py-3 hover:bg-gray-800 transition @(ViewContext.RouteData.Values["action"]?.ToString() == "Orders" ? "bg-gray-800 border-l-4 border-blue-500" : "")">
+                    <i class="fas fa-shopping-cart mr-3"></i>Commandes
+                </a>
+                <a href="/Admin/Users" class="flex items-center px-6 py-3 hover:bg-gray-800 transition @(ViewContext.RouteData.Values["action"]?.ToString() == "Users" ? "bg-gray-800 border-l-4 border-blue-500" : "")">
+                    <i class="fas fa-users mr-3"></i>Utilisateurs
+                </a>
+                <a href="/" class="flex items-center px-6 py-3 hover:bg-gray-800 transition mt-auto border-t border-gray-700">
+                    <i class="fas fa-home mr-3"></i>Retour au site
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto">
+            <!-- Header -->
+            <header class="bg-white shadow-sm border-b border-gray-200 px-8 py-4">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-semibold text-gray-800">@ViewData["Title"]</h2>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-gray-600">
+                            <i class="fas fa-user-circle mr-2"></i>Admin
+                        </span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="p-8">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="mb-6 bg-green-50 border-l-4 border-green-500 p-4 rounded">
+                        <div class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-3"></i>
+                            <p class="text-green-800">@TempData["Success"]</p>
+                        </div>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="mb-6 bg-red-50 border-l-4 border-red-500 p-4 rounded">
+                        <div class="flex items-center">
+                            <i class="fas fa-exclamation-circle text-red-500 mr-3"></i>
+                            <p class="text-red-800">@TempData["Error"]</p>
+                        </div>
+                    </div>
+                }
+
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html> *@

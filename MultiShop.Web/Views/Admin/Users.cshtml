@@ -1,0 +1,83 @@
+﻿@model IEnumerable<MultiShop.Web.Controllers.UserViewModel>
+@{
+    ViewData["Title"] = "Gestion des Utilisateurs";
+    Layout = "_AdminLayout";
+}
+
+<div class="mb-6">
+    <h3 class="text-lg text-gray-600">Gérer tous les utilisateurs de la plateforme</h3>
+</div>
+
+<div class="bg-white rounded-lg shadow-md overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Rôle</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Commandes</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var user in Model)
+                    {
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="px-6 py-4">
+                                <div class="text-sm font-medium text-gray-900">@user.Email</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                @if (user.IsAdmin)
+                                {
+                                    <span class="px-3 py-1 inline-flex text-xs font-semibold rounded-full bg-purple-100 text-purple-800">
+                                        <i class="fas fa-shield-alt mr-1"></i> Admin
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="px-3 py-1 inline-flex text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
+                                        <i class="fas fa-user mr-1"></i> Client
+                                    </span>
+                                }
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-900">
+                                <span class="font-semibold">@user.OrderCount</span> commande(s)
+                            </td>
+                            <td class="px-6 py-4 text-sm font-medium">
+                                @if (!user.IsAdmin)
+                                {
+                                    <form method="post" action="/Admin/ToggleAdminRole/@user.Id" class="inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="text-green-600 hover:text-green-900" onclick="return confirm('Promouvoir en Admin ?');">
+                                            <i class="fas fa-user-shield mr-1"></i> Promouvoir
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form method="post" action="/Admin/ToggleAdminRole/@user.Id" class="inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="text-orange-600 hover:text-orange-900" onclick="return confirm('Retirer les droits Admin ?');">
+                                            <i class="fas fa-user-minus mr-1"></i> Rétrograder
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4" class="px-6 py-12 text-center text-gray-500">
+                            <i class="fas fa-users text-5xl mb-3 text-gray-300"></i>
+                            <p class="text-lg font-medium">Aucun utilisateur trouvé</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
