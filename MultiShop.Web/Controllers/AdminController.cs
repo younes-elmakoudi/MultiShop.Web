@@ -62,18 +62,52 @@ namespace MultiShop.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateProduct(Product product)
         {
-            if (ModelState.IsValid)
+            try
             {
-                _context.Products.Add(product);
-                await _context.SaveChangesAsync();
-                TempData["Success"] = "Produit créé avec succès !";
-                return RedirectToAction("Products");
+                // ✅ Supprimer les validations de navigation
+                ModelState.Remove("Category");
+                ModelState.Remove("Variants");
+                ModelState.Remove("Reviews");
+                ModelState.Remove("OrderItems");
+                ModelState.Remove("CartItems");
+
+                if (ModelState.IsValid)
+                {
+                    // ✅ Remplir les champs automatiquement
+                    product.CreatedAt = DateTime.UtcNow;
+                    product.IsActive = true;
+                    product.IsFeatured = false;
+
+                    // Image par défaut si vide
+                    if (string.IsNullOrEmpty(product.ImageUrls))
+                    {
+                        product.ImageUrls = "https://via.placeholder.com/400";
+                    }
+
+                    _context.Products.Add(product);
+                    await _context.SaveChangesAsync();
+                    TempData["Success"] = "Produit créé avec succès !";
+                    return RedirectToAction("Products");
+                }
+
+                // Debug : Afficher les erreurs détaillées
+                var errors = ModelState
+                    .Where(x => x.Value.Errors.Count > 0)
+                    .Select(x => $"{x.Key}: {string.Join(", ", x.Value.Errors.Select(e => e.ErrorMessage))}")
+                    .ToList();
+
+                TempData["Error"] = "Erreurs : " + string.Join(" | ", errors);
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = $"Exception : {ex.Message}";
             }
 
             ViewBag.Categories = await _context.Categories.ToListAsync();
-            TempData["Error"] = "Erreur lors de la création du produit";
             return View(product);
         }
+
+        // ✅ LIGNE 103 SUPPRIMÉE - [HttpPost] orphelin retiré
 
         [HttpGet]
         public async Task<IActionResult> EditProduct(int id)
@@ -291,9 +325,6 @@ namespace MultiShop.Web.Controllers
                 })
             });
         }
-
-
-
 
         // ========================
         // GESTION DES UTILISATEURS
